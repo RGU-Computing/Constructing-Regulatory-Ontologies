@@ -1,271 +1,149 @@
-# Synthesising Regulatory Ontologies: A Schema and Pattern-Guided Approach
+# Constructing Regulatory Domain Ontologies Using a Core Ontology and Design Patterns
 
-This repository contains the code, ontologies, prompts, and evaluation materials accompanying the paper:
+This repository contains the implementation, prompts, validation rules and ontologies for a study of regulatory ontology construction from text. The approach uses the Core Compliance Ontology (CONR) and 12 ontology design patterns (ODPs) to guide large language models (LLMs) in extracting regulatory knowledge.
 
-**Synthesising Regulatory Ontologies: A Schema and Pattern-Guided Approach**  
-Umair Arshad, David Corsar, Ikechukwu Nkisi-Orji  
-*Robert Gordon University, Aberdeen, United Kingdom*  
-Submitted to EKAW 2026.
+We applied the approach to education funding regulations in four jurisdictions. The unified regulatory ontology connects jurisdiction-specific classes through shared superclasses while retaining local conditions, exceptions and other distinctions in the underlying data.
 
----
+<img src="fig/model_pipeline.png" width="800" alt="Four phases of regulatory ontology construction from document preparation to ontology consolidation">
 
-## Overview
+*Figure 1. The four phases are preparation, retrieval, extraction and validation, and consolidation.*
 
-We present a schema- and pattern-guided approach for regulatory ontology synthesis, in which LLM extraction is constrained directly within a target ontology rather than mapped to it afterward. The method integrates the [Core Compliance Ontology (CCO)](https://github.com/RGU-Computing/CCO) with twelve extraction patterns and two consolidation patterns, combining two-stage retrieval, two-step LLM-driven extraction with SHACL validation and deterministic repair, and a consolidation phase that produces both jurisdiction-scoped and shared domain regulatory abstractions under OWL RL reasoning.
+## Explore the ontology
 
-The approach is demonstrated on education funding regulations across four jurisdictions (United Kingdom, United States, Canada, Australia), producing a unified legislation regulatory ontology of 1,295 named classes layered over CCO.
+Open the [unified regulatory ontology](Ontology/unified/Unified%20legislation%20regulatory%20ontology.ttl) in Protégé to inspect classes, individuals and property assertions. The [domain regulatory ontology](Ontology/shared/Domain%20regulatory%20ontology.ttl) shows how jurisdiction-specific classes relate to shared classes and their CONR parents. The [individual jurisdiction files](Ontology/per-jurisdiction/) support inspection of each jurisdiction separately.
 
-<div align="center">
-<img src="fig/model_pipeline.png" width="800" alt="A Schema and Pattern-Guided Approach"/>
-</div>
+The paper uses **CONR**. The archived files retain the earlier `cco:` prefix, file names and namespace IRIs. The shared class identifiers also retain the `Pattern` suffix. For example, the label *Student Role* corresponds to `gro:StudentRolePattern`. Use the identifiers in the Turtle files when writing queries.
 
-*Figure 1: Overview of the proposed four-phase schema- and pattern-guided pipeline for regulatory ontology synthesis, comprising preparation; retrieval, extraction and validation, and consolidation and evaluation. Blocks marked with the AI icon denote stages in which LLMs are used.*
+### Run a competency question
 
+CQ17 asks under what conditions a given norm applies. In the SPARQL Query tab, run the following query on the unified ontology without enabling additional inference. Leaving `?norm` unbound returns all matching norm and condition pairs.
 
----
-
-## Documentation
-
-Full ontology documentation is available at:
-**https://w3id.org/cco-gro/onto**
-
-**Note:** The published documentation shows the ontology schema (classes, properties, hierarchy) only. Individual instances (extracted RDF data) are available in the TTL files under `ontology/`.
-
----
-
-## Repository Structure
-
-```
-
-├── ontology/                    # Synthesised regulatory ontology
-│   ├── per-jurisdiction/         # Per-jurisdiction ontologies (UK, US, CA, AU)
-│   ├── shared/                   # Domain regulatory ontology (69 shared classes)
-│   └── unified/                  # Unified legislation regulatory ontology
-│
-├── schema-and-patterns/             # Schema and pattern artefacts
-│   ├── cco_schema.json               # CCO base schema (classes + properties whitelist)
-│   ├── extraction_odps.json          # 12 extraction ODPs
-│   └── consolidation_patterns.md     # Functional equivalence + shared domain superclass
-│
-├── prompts/                     # LLM prompts (Phase 3 + Phase 4)
-│   ├── decomposition_prompt.md
-│   ├── generation_prompt.md
-│   ├── alignment_prompt.md
-│   └── shared_naming_prompt.md
-│
-├── shacl-shapes/                # SHACL validation shapes
-│   └── cco_shapes.ttl
-│
-├── code/                        # Pipeline implementation (Jupyter notebooks) and results of each phase
-│   ├── phase1_preparation/
-│       └── code and output
-│   ├── phase2_retrieval/
-│        └── code and output
-│   ├── phase3_extraction_validation/
-│        └── code and output
-│   └── phase4_consolidation/
-│        └── code and output
-├── doc/                             # Ontology documentation
-│
-├── LICENSE
-└── README.md
-```
-
-## Results
-
-### Dataset
-
-| Metric | Value |
-|---|---|
-| Jurisdictions | 4 (United Kingdom, United States, Canada, Australia) |
-| Source provisions processed | 3,580 |
-| Per-jurisdiction breakdown (UK / CA / AU / US) | 1,225 / 886 / 1,055 / 414 |
-
-### Pipeline Inputs
-
-| Metric | Value |
-|---|---|
-| CCO classes | 16 |
-| CCO object properties | 14 |
-| CCO data properties | 8 |
-| Extraction ODPs | 12 |
-| Consolidation patterns | 2 |
-
-### Retrieval (Phase 2)
-
-| Metric | Value |
-|---|---|
-| Similarity threshold | 0.60 |
-| Schema candidates (k_s) | 8 |
-| ODP candidates (k_p) | 5 |
-| Schema-gate exclusion list size | 9 CCO labels |
-| Chunks selected after retrieval | 1,291 |
-| Selected (UK / CA / AU / US) | 543 / 321 / 338 / 89 |
-
-### Extraction and Validation (Phase 3)
-
-| Metric | Value |
-|---|---|
-| Extractable chunks | 1,178 |
-| Extraction rate | 91.2% |
-| Initial SHACL pass rate | 81.9% (965/1,178) |
-| Deterministic repair functions | 6 |
-| **SHACL pass rate (after repair)** | **95.8% (1,128/1,178)** |
-
-### Consolidation (Phase 4)
-
-| Metric | Value |
-|---|---|
-| Per-jurisdiction dedup threshold | 0.85 |
-| Candidate pairs reviewed | 189 |
-| Approved / Rejected | 183 / 6 |
-| Raw class declarations | 2,109 |
-| After string-matching dedup | 1,154 |
-| Semantic clusters formed | 83 |
-| Classes merged in clusters | 154 |
-| **Canonical jurisdiction-scoped classes** | **1,000** |
-| Canonical (UK / CA / AU / US) | 379 / 271 / 264 / 86 |
-| Cross-jurisdiction alignment threshold | 0.70 |
-| Embedding candidate pairs | 949 |
-| **SKOS alignments produced** | **362** (357 closeMatch, 3 narrowMatch, 2 broadMatch) |
-| Shared cross-jurisdiction classes | 69 (across 10 CCO parents) |
-
-### Unified Ontology Quality Metrics
-
-Measurements on the published TTL (`ontology/unified/unified_legislation_regulatory.ttl`):
-
-| Metric | Value |
-|---|---|
-| **Total named classes** | **1,290** |
-| CCO classes (foundation) | 16 |
-| Shared classes (domain regulatory ontology) | 69 |
-| Jurisdiction-scoped classes | 1,205 |
-| Per-jurisdiction breakdown (UK / CA / AU / US) | 449 / 343 / 310 / 103 |
-| Max hierarchy depth | 3 levels |
-| Average branching factor (whole ontology) | 26.49 |
-| Max branching factor (whole ontology) | 803 (cco:Resource) |
-| Parents with children | 65 |
-| Classes with labels | 1,293 (99.8%) |
-| Classes with definitions | 1,293 (99.8%) |
-| Classes with comments | 44 (3.4%) |
-| SKOS cross-jurisdiction alignments | 362 |
-
-
-### Domain Regulatory Ontology Quality Metrics
-
-The domain regulatory ontology is the shared cross-jurisdiction abstraction layer (69 shared classes + 257 per-jurisdiction descendants), constructed during Phase 4 consolidation using the Shared Domain Superclass Pattern.:
-
-**Size**
-
-| Triples | Classes | Shared | Per-jurisdiction |
-|---|---|---|---|
-| 836 | 326 | 69 | 257 |
-
-**Structure**
-
-| CCO parents | Depth | Branching (avg) | Branching (max) |
-|---|---|---|---|
-| 10 | 3 | 6.04 | 46 |
-
-**Annotation**
-
-| Labels | Definitions | Comments |
-|---|---|---|
-| 100% | 100% | 63.8% |
-
-**Cross-Jurisdiction Coverage**
-
-Of the 69 shared classes, 44 have direct per-jurisdiction descendants; the remaining 25 are shared norm-type abstractions without direct subclasses.
-
-| Spans | Count | Percentage |
-|---|---|---|
-| 4 jurisdictions | 6 | 13.6% |
-| 3 jurisdictions | 7 | 15.9% |
-| 2 jurisdictions | 30 | 68.2% |
-| 1 jurisdiction | 1 | 2.3% |
-
-The largest cluster is `gro:FinancialAidResourcePattern` with 46 per-jurisdiction descendants. Top 5 shared classes by descendant count:
-
-| Shared Class | Descendants |
-|---|---|
-| `gro:FinancialAidResourcePattern` | 46 |
-| `gro:StudentRolePattern` | 41 |
-| `gro:EvidentiaryDocumentPattern` | 25 |
-| `gro:RegulatoryDecisionPattern` | 15 |
-| `gro:FinancialNeedAssessmentInputPattern` | 13 |
-
-### Evaluation: Ontology Correctness (69 shared classes)
-
-| Criterion | Correct | Partial | Incorrect |
-|---|---|---|---|
-| Name appropriateness | 64 (92.8%) | 5 (7.2%) | 0 |
-| Definition accuracy | 58 (84.1%) | 11 (15.9%) | 0 |
-| Parent correctness | 65 (94.2%) | 3 (4.3%) | 1 (1.4%) |
-| **Fully correct (all three)** | **50 (72.5%)** | — | — |
-
-### Evaluation: Source Faithfulness (59 stratified samples)
-
-| Axis | Faithful | Partial | Unfaithful |
-|---|---|---|---|
-| Subject | 84.7% | 15.3% | 0.0% |
-| Predicate | 64.4% | 33.9% | 1.7% |
-| Object | 72.9% | 27.1% | 0.0% |
-| **Overall** | **55.9%** | **42.4%** | **1.7%** |
-
----
-
-## Evaluation Summary
-
-The synthesised ontology is evaluated along three dimensions:
-
-- **Quality Metrics** — Domain regulatory ontology contains 69 shared classes across 10 CCO parents, with 257 per-jurisdiction descendants. Annotation completeness on shared layer: 100% labels, 100% definitions, 63.8% comments (44/69). 3-level hierarchy; branching on shared layer: average 6.04, max 46 (gro:FinancialAidResourcePattern).
-
-- **Ontology Correctness** — 69 shared classes human-reviewed against three criteria. **72.5% (50/69) rated Correct across all criteria.** Parent correctness: 94.2% Correct; Name appropriateness: 92.8% Correct; Definition accuracy: 84.1% Correct (lowest, dominated by definitions aggregating multiple concepts).
-
-- **Source Faithfulness** — 59 stratified samples (5% of 1,178 validated chunks) rated along subject, predicate, and object axes. **Overall: 55.9% Faithful, 42.4% Partial, 1.7% Unfaithful.** Subjects most reliably extracted (84.7% Faithful), followed by objects (72.9%) and predicates (64.4%). Partial ratings dominated by multi-clause provisions with lower-granularity capture of secondary clauses.
-  
----
-
-## Browsing the Ontology
-
-The main artefacts are TTL files in `ontology/`:
-
-- **`ontology/unified/unified_legislation_regulatory.ttl`** — Complete unified ontology (CCO + 69 shared classes + 1,210 jurisdiction-scoped classes + 362 SKOS alignments)
-- **`ontology/shared/domain_regulatory.ttl`** — Domain regulatory ontology (69 shared classes only)
-- **`ontology/per-jurisdiction/gro-{uk,us,ca,au}.ttl`** — Per-jurisdiction ontologies
-
-You can browse these in any ontology editor (Protégé, WebVOWL) or RDF tool.
-
----
-
-### Requirements
-
-- Python 3.10+
-- See `requirements.txt` for dependencies
-
-### Pipeline Stages
-
-The pipeline is implemented as Jupyter notebooks in `code/`, organised by pipeline phase:
-
-1. **Phase 1 (Preparation):** Document chunking, embedding index construction
-2. **Phase 2 (Retrieval):** Schema-grounded gating + pattern-aware ODP retrieval
-3. **Phase 3 (Extraction & Validation):** Provision decomposition, ontology generation, SHACL validation, deterministic repair
-4. **Phase 4 (Consolidation):** Per-jurisdiction deduplication, cross-jurisdiction alignment, domain regulatory ontology, merging with OWL RL reasoning
-
----
-
-## License
-
-This work is licensed under the [MIT License](LICENSE).
-
-
-## Citation
-
-```
-@misc{arshad2026synthesising,
-  author = {Arshad, Umair and Corsar, David and Nkisi-Orji, Ikechukwu},
-  title  = {Synthesising Regulatory Ontologies: A Schema and Pattern-Guided Approach},
-  year   = {2026},
-  url    = {https://github.com/RGU-Computing/Synthesising-Regulatory-Ontologies}
+```sparql
+PREFIX cco: <https://www.w3id.org/cco/cco#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?norm ?condition WHERE {
+    ?norm a cco:Norm;
+        cco:appliesUnder ?condition.
+    ?condition a cco:Condition.
 }
 ```
+
+The reference run returned **762 distinct pairs** associated with 710 source provisions. To check an answer, follow the `prov:wasDerivedFrom` links on the returned entities and compare the relationship with the source text.
+
+## Repository contents
+
+| Material | Location |
+| --- | --- |
+| CONR vocabulary and modelling guidance | [Schema descriptions](Schema%20%26%20Patterns/cco%20schema_v1.json), [ODPs](Schema%20%26%20Patterns/ODP.json), [consolidation patterns](Schema%20%26%20Patterns/consolidation_patterns.md) |
+| Extraction prompts | [Provision decomposition](prompts/provision_decomposition.md), [RDF generation](prompts/ontology%20generation.md) |
+| Consolidation prompts | [Cross-jurisdiction alignment](prompts/cross_jurisdiction_alignment.md), [shared class naming](prompts/shared_naming.md) |
+| Validation constraints | [SHACL shapes](shacl-shapes/cco_shapes.ttl) |
+| Saved human assessments | [Archived review files](code/Human%20evaluation%20results/) |
+
+## Run the pipeline
+
+Use Python 3.10 or later and Jupyter. From the repository root, create a virtual environment and install the dependencies.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+The activation command above is for macOS and Linux. On Windows PowerShell, use `.venv\Scripts\Activate.ps1`. Before running the notebooks, check the input paths, output directories, model settings and credentials. Keep API keys out of saved notebooks. Live model calls may incur charges.
+
+1. [Preparation](code/phase1_preparation/). Run document processing and then embedding generation. This produces provision chunks and separate vector indexes for the chunks, CONR schema descriptions and ODP descriptions.
+2. [Retrieval](code/phase2_retrieval/). Run schema-based retrieval first. Chunks that pass the schema gate proceed to pattern-based retrieval.
+3. [Extraction and validation](code/phase3_extraction_validation/). Run provision decomposition, RDF generation, SHACL validation, then repair and revalidation. The extraction workflow includes deterministic post-processing.
+4. [Consolidation](code/phase4_consolidation/). Run deduplication, cross-jurisdiction alignment and shared class construction. Then assemble the jurisdiction-specific ontologies and merge them with CONR, the shared classes and the alignments.
+
+The ontology engineer refines retrieval descriptions and prompts, calibrates retrieval, designs SHACL shapes and repair rules, reviews duplicate pairs and checks selected groups of aligned classes. Reproducing the consolidation results requires the corresponding human decisions.
+
+## Education funding case study
+
+| Jurisdiction | Programme | Provision chunks | Selected chunks | Canonical classes |
+| --- | --- | ---: | ---: | ---: |
+| United Kingdom | Apprenticeship funding | 1,225 | 543 | 379 |
+| Australia | VET Student Loans | 1,055 | 338 | 264 |
+| Canada | StudentAid BC | 886 | 321 | 271 |
+| United States | Federal Student Aid | 414 | 89 | 86 |
+| **Total** | | **3,580** | **1,291** | **1,000** |
+
+### Retrieval and extraction
+
+CONR provides 16 classes, 14 object properties and 8 data properties. We generated BGE-M3 embeddings for the 38 schema descriptions, 12 ODP descriptions and 3,580 provision chunks and stored them in separate Milvus Lite collections.
+
+| Retrieval stage | Candidates per chunk | Minimum score | Maximum retained |
+| --- | ---: | ---: | ---: |
+| Schema | 8 | 0.60 | 5 |
+| Pattern | 5 | 0.60 | 3 |
+
+We excluded chunks shorter than ten words. Generic schema matches alone could not satisfy the schema gate. When corresponding schema matches were absent, we reduced the scores of Funding Allocation by 0.20, Regulatory Authority by 0.08 and Norm Temporal Applicability by 0.08. In total, 1,356 chunks passed the schema gate and 1,291 passed both gates.
+
+DeepSeek-V4-Pro at temperature 0.1 classified 113 selected chunks as non-extractable and generated 1,178 RDF fragments. Initially, 965 fragments (81.9%) passed SHACL validation. After applying six repair rules and revalidating, 1,128 (95.8%) passed. Class deduplication used the passing fragments. Ontology merging retained all 1,178 processed fragments, including the 50 with unresolved violations.
+
+### Consolidation
+
+Exact IRI matching reduced 2,109 class declarations to 1,154 distinct classes. Within each jurisdiction, we compared classes sharing a CONR parent using a cosine similarity threshold of 0.85. The ontology engineer approved 183 of 189 candidate pairs. Union-Find grouped the approved pairs into 83 multi-member clusters, leaving 1,000 canonical classes including singletons.
+
+For cross-jurisdiction alignment, a threshold of 0.70 yielded 949 candidate pairs. Qwen3-32B accepted 362 and rejected 586. One pair remained unassessed after a processing error. The accepted mappings comprised 357 `skos:closeMatch`, three `skos:narrowMatch` and two `skos:broadMatch` statements.
+
+Groups connected by `skos:closeMatch` under the same CONR parent informed shared class construction. We explicitly added `rdfs:subClassOf` statements linking jurisdiction-specific classes to shared superclasses.
+
+## Evaluation
+
+### RQ1. How do schema descriptions and ODP guidance affect RDF fragment quality?
+
+The ablation study used 118 provision chunks and 439 reference facts. All three configurations used DeepSeek-V4.1-Flash-1017 at temperature 0.1. F used the full approach. A1 omitted retrieved CONR schema descriptions from decomposition. A2 removed explicit ODP guidance from both extraction steps.
+
+| Metric | F | A1 | A2 |
+| --- | ---: | ---: | ---: |
+| Fragments with SHACL targets | 95 | 93 | 98 |
+| Final SHACL conformance | 85.26% | 77.42% | 82.65% |
+| Source fact coverage, human micro | 61.28% | 55.35% | 57.18% |
+| Source fact coverage, human macro | 69.34% | 63.97% | 68.23% |
+| Source fact coverage, LLM micro | 61.50% | 57.63% | 56.49% |
+| Source fact coverage, LLM macro | 68.88% | 66.49% | 68.31% |
+| Overall source faithfulness, human | 48.21% | 49.11% | 49.11% |
+| Overall source faithfulness, LLM | 67.86% | 60.71% | 66.07% |
+
+The ablation conformance rates use only parsed fragments containing a SHACL target. The full-corpus pass rate above uses all generated fragments. Micro coverage counts fully represented facts across the sample. Macro coverage averages coverage across chunks. Faithfulness measures whether the source supports the generated assertions.
+
+The archived 59-sample faithfulness review belongs to an earlier evaluation. Its scores do not reproduce the 118-chunk study.
+
+### RQ2. How accurate are the shared classes?
+
+The archived domain ontology contains 69 shared-layer classes. The evaluation covers the **44 shared classes with direct jurisdiction-specific subclasses**. They link 257 jurisdiction-specific subclasses to seven CONR parents. The other 25 classes have no direct jurisdiction-specific subclasses.
+
+| Criterion | Correct | Partial | Incorrect |
+| --- | ---: | ---: | ---: |
+| Name appropriateness | 41 (93.2%) | 3 (6.8%) | 0 |
+| Definition accuracy | 37 (84.1%) | 7 (15.9%) | 0 |
+| Parent correctness | 40 (90.9%) | 3 (6.8%) | 1 (2.3%) |
+
+The ontology researcher rated **31 of 44 classes (70.5%)** as correct on all three criteria. To check these counts against the [class review](code/Human%20evaluation%20results/stage5e2_Onto_correctness.csv), filter for `Total_Descendants > 0` and count rows with `Yes` in all three rating columns.
+
+### RQ3. Can the unified ontology answer CONR's design competency questions?
+
+We ran 20 adapted SPARQL SELECT queries on the archived graph using RDFLib 7.6.0 without additional inference. Nine queries returned 1,474 result bindings in total. A binding is a distinct result row within a query. Different queries can retrieve overlapping information.
+
+| CQ | Topic | Rows | Reviewed |
+| --- | --- | ---: | ---: |
+| CQ03 | Issuing authorities | 13 | 5 |
+| CQ05 | Resource allocation | 64 | 5 |
+| CQ06 | Norms specified by a regulation | 1 | 1 |
+| CQ08 | Permissions applicable to roles | 200 | 5 |
+| CQ14 | Norms applicable on 1 January 2026 | 3 | 3 |
+| CQ17 | Conditions on norms | 762 | 5 |
+| CQ18 | Exceptions modifying norms | 145 | 5 |
+| CQ19 | Conditions on exceptions | 146 | 5 |
+| CQ20 | Norms, exceptions and their conditions | 140 | 5 |
+| **Total** | | **1,474** | **39** |
+
+For each non-empty query, we ordered the bindings by their SHA-256 hash and selected up to five. The ontology engineer checked the 39 sampled answers against their source provisions and rated 13 correct, 11 partial, 13 incorrect and two unclear. Six queries had at least one sampled answer rated correct. These ratings describe the sample only.
+
+Seven of the 11 empty queries required missing links involving roles or regulatory instruments. The other four concerned supersession, validity or the duration of role assignments.
+
+## Licence
+
+See the [MIT licence](LICENSE.md) for the repository terms.
