@@ -4,7 +4,7 @@ This repository contains the implementation, prompts, validation rules and ontol
 
 We applied the approach to education funding regulations in four jurisdictions. The unified regulatory ontology connects jurisdiction-specific classes through shared superclasses while retaining local conditions, exceptions and other distinctions in the underlying data.
 
-<img src="fig/[model_pipeline.png](https://github.com/RGU-Computing/Constructing-Regulatory-Ontologies/blob/main/pipeline.png)" width="800" alt="Four phases of regulatory ontology construction from document preparation to ontology consolidation">
+<img src="pipeline.png" width="800" alt="Four phases of regulatory ontology construction from document preparation to ontology consolidation">
 
 *Figure 1. The four phases are preparation, retrieval, extraction and validation, and consolidation.*
 
